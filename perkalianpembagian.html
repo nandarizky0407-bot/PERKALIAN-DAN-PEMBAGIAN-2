@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Perkalian & Pembagian Hebat!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --yellow: #ffe66d;
+            --dark: #2f3e46;
+            --light: #f7fff7;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --purple: #9b59b6;
+            --orange: #e67e22;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', sans-serif; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background-color: var(--dark); }
+
+        .slide-deck { width: 100vw; height: 100vh; position: relative; }
+        .slide {
+            width: 100%; height: 100%; position: absolute; top: 0; left: 0;
+            display: none; flex-direction: column; justify-content: space-between;
+            padding: 40px; background-color: var(--light); transition: all 0.3s ease;
+        }
+        .slide.active { display: flex; }
+
+        h1, h2, h3, .title-fun { font-family: 'Fredoka', sans-serif; color: var(--dark); }
+        h1 { font-size: 46px; color: var(--primary); }
+        h2 { font-size: 34px; color: var(--purple); border-bottom: 4px dashed var(--secondary); padding-bottom: 8px; margin-bottom: 15px; }
+        p { font-size: 20px; line-height: 1.5; color: #4a5568; }
+
+        .content-body { flex-grow: 1; display: flex; align-items: center; justify-content: center; gap: 30px; margin: 15px 0; overflow: hidden; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 30px; align-items: center; }
+
+        .nav-footer { display: flex; justify-content: space-between; align-items: center; height: 60px; border-top: 2px solid #e2e8f0; padding-top: 15px; }
+        .slide-indicator { font-size: 18px; font-weight: bold; color: var(--dark); background: var(--yellow); padding: 5px 15px; border-radius: 20px; }
+
+        .btn-fun {
+            padding: 12px 24px; font-size: 18px; font-weight: bold; color: white; background: var(--primary);
+            border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 6px 0 #d9534f; transition: all 0.1s ease;
+            display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+        }
+        .btn-fun:hover { transform: translateY(2px); box-shadow: 0 4px 0 #d9534f; }
+        .btn-fun:active { transform: translateY(6px); box-shadow: none; }
+        .btn-secondary { background: var(--secondary); box-shadow: 0 6px 0 #3bba9c; }
+        .btn-secondary:hover { box-shadow: 0 4px 0 #3bba9c; }
+        .btn-purple { background: var(--purple); box-shadow: 0 6px 0 #7e3d96; }
+        .btn-purple:hover { box-shadow: 0 4px 0 #7e3d96; }
+        .btn-orange { background: var(--orange); box-shadow: 0 6px 0 #d35400; }
+        .btn-orange:hover { box-shadow: 0 4px 0 #d35400; }
+
+        .box-highlight { background: #fff; padding: 20px; border-radius: 15px; border-left: 8px solid var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .input-card { background: white; padding: 15px; border-radius: 12px; border: 3px solid var(--purple); box-shadow: 0 6px 0 var(--purple); }
+        .input-card label { display: block; font-weight: bold; margin-bottom: 5px; }
+        .input-card input { width: 100%; padding: 8px; font-size: 16px; border: 2px solid #cbd5e0; border-radius: 6px; }
+
+        .quiz-container-card { background: white; padding: 25px; border-radius: 20px; border: 4px solid var(--purple); text-align: center; width: 550px; box-shadow: 0 8px 0 var(--purple); }
+        .main-input { width: 120px; text-align: center; padding: 10px; font-size: 24px; font-weight: bold; border: 3px solid var(--dark); border-radius: 10px; margin: 10px 0; }
+
+        /* Simulasi Donat Slide 12 */
+        .plate-big { width: 100%; background: #e2e8f0; border: 4px dashed var(--dark); border-radius: 15px; padding: 15px; min-height: 100px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+        .plate-small-box { display: flex; gap: 15px; width: 100%; justify-content: center; margin-top: 15px; }
+        .plate-small { width: 100px; min-height: 100px; background: #fff; border: 3px solid var(--secondary); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 5px; position: relative; }
+        .donut-icon { color: #e066ff; font-size: 22px; text-shadow: 1px 1px 0 #8a2be2; animation: bounce 0.3s; }
+
+        /* Tabel Perkalian Slide 16 & 17 */
+        .mult-table { border-collapse: collapse; margin: 10px auto; font-size: 13px; background: white; }
+        .mult-table th, .mult-table td { width: 34px; height: 34px; text-align: center; border: 1px solid #cbd5e0; font-weight: bold; }
+        .mult-table th { background: #edf2f7; color: var(--dark); }
+        .mult-table td.highlight-rowcol { background: #eef2f7; }
+        .mult-table td.highlight-target { background: var(--yellow) !important; color: var(--danger); font-size: 16px; transform: scale(1.1); box-shadow: 0 0 5px rgba(0,0,0,0.2); }
+        .mult-table td.highlight-factor { background: var(--secondary) !important; color: white; }
+        .mult-table input.cell-blank { width: 100%; height: 100%; text-align: center; border: none; background: #fef3c7; font-weight: bold; }
+        .mult-table input.cell-blank.correct { background: var(--success); color: white; }
+        .mult-table input.cell-blank.wrong { background: var(--danger); color: white; }
+
+        /* Scrollable Quiz Area Slide 18 */
+        .story-inline-box { background: #fffbeb; padding: 20px; border-radius: 15px; border: 2px solid var(--yellow); height: 380px; overflow-y: auto; font-size: 16px; line-height: 1.8; }
+        .story-inline-box p { font-size: 16px; margin-bottom: 15px; color: #334155; }
+        .inline-q-block { display: inline-flex; align-items: center; gap: 4px; background: white; padding: 2px 6px; border: 2px solid var(--purple); border-radius: 8px; margin: 2px 4px; }
+        .inline-q-block input { width: 55px; text-align: center; font-weight: bold; border: 1px solid #cbd5e0; border-radius: 4px; padding: 2px; font-size: 14px; }
+        .inline-q-block button { background: var(--secondary); border: none; color: white; border-radius: 4px; padding: 2px 6px; font-size: 12px; cursor: pointer; font-weight: bold; }
+        .inline-q-block.correct { border-color: var(--success); background: #e8f8f5; }
+        .inline-q-block.wrong { border-color: var(--danger); background: #fdedec; }
+    </style>
+</head>
+<body>
+
+<div class="slide-deck">
+
+    <div class="slide active" id="slide-1" style="background: linear-gradient(135deg, #f7fff7 0%, #fff5f5 100%);">
+        <div class="content-body" style="flex-direction: column; text-align: center;">
+            <i class="fa-solid fa-calculator" style="font-size: 80px; color: var(--primary); margin-bottom: 10px;"></i>
+            <h1>Petualangan Perkalian & Pembagian Hebat!</h1>
+            <p style="font-size: 24px; font-weight: bold; color: var(--purple); margin-top: 5px;">Kuasai Hitungan Berulang dengan Mudah dan Seru</p>
+            <div style="display: flex; gap: 20px; margin-top: 25px;">
+                <div class="input-card"><label><i class="fa-solid fa-user"></i> Kapten Siswa 1</label><input type="text" id="siswa1" placeholder="Nama siswa 1..."></div>
+                <div class="input-card"><label><i class="fa-solid fa-user"></i> Kapten Siswa 2</label><input type="text" id="siswa2" placeholder="Nama siswa 2..."></div>
+            </div>
+        </div>
+        <div class="nav-footer"><div></div><button class="btn-fun" onclick="nextSlide()">Mulai Petualangan! <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-2">
+        <h2><i class="fa-solid fa-clock-rotate-left"></i> Mengingat Kembali Misi Sebelumnya</h2>
+        <div class="content-body grid-2">
+            <div>
+                <p style="font-size: 22px; margin-bottom: 15px; font-weight: bold; color: var(--orange);">Kalian sudah hebat dalam:</p>
+                <div class="box-highlight" style="border-left-color: var(--secondary); margin-bottom: 15px;">
+                    <h3><i class="fa-solid fa-plus"></i> Operasi Penjumlahan (+)</h3>
+                    <p>Menggabungkan kumpulan benda menjadi lebih banyak secara adil.</p>
+                </div>
+                <div class="box-highlight" style="border-left-color: var(--primary);">
+                    <h3><i class="fa-solid fa-minus"></i> Operasi Pengurangan (-)</h3>
+                    <p>Mengambil potongan sisa atau membuang sebagian nilai benda.</p>
+                </div>
+            </div>
+            <div style="background: white; padding: 25px; border-radius: 20px; border: 3px dashed var(--dark); text-align: center;">
+                <h3 style="margin-bottom: 15px;">Kunci Petualangan Baru:</h3>
+                <p>Hari ini kita akan mempercepat proses penjumlahan dan pengurangan tersebut menggunakan trik <b>Perkalian</b> dan <b>Pembagian</b> bersusun!</p>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 2 / 20</div><button class="btn-fun" onclick="nextSlide()">Lanjut <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-3">
+        <h2><i class="fa-solid fa-bullseye"></i> Target Misi Hari Ini</h2>
+        <div class="content-body" style="justify-content: center;">
+            <div style="width: 80%; display: flex; flex-direction: column; gap: 15px;">
+                <div class="box-highlight" style="border-left-color: var(--purple);"><p>1. Memahami konsep dasar <b>Perkalian</b> sebagai penjumlahan berulang dan <b>Pembagian</b> sebagai pengurangan berulang.</p></div>
+                <div class="box-highlight" style="border-left-color: var(--primary);"><p>2. Mahir berhitung cepat <b>perkalian dan pembagian bersusun</b> (satuan, puluhan, hingga ratusan).</p></div>
+                <div class="box-highlight" style="border-left-color: var(--secondary);"><p>3. Mampu memecahkan teka-teki tantangan <b>soal cerita kontekstual</b> dan membaca <b>tabel pemetaan perkalian</b>.</p></div>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 3 / 20</div><button class="btn-fun" onclick="nextSlide()">Terima Misi! <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-4">
+        <h2><i class="fa-solid fa-lightbulb"></i> Pertanyaan Pemantik Misteri</h2>
+        <div class="content-body grid-2">
+            <div>
+                <p style="font-size: 26px; font-weight: bold; color: var(--primary); line-height: 1.4;">"1 mobil memiliki roda 4, jika ada 10 mobil ada berapa roda?"</p>
+                <div class="box-highlight" style="margin-top: 20px; background: #f8fafc;"><p>Bagaimana cara kalian menghitungnya dengan cepat tanpa perlu menghitung rodanya satu per satu dari gambar?</p></div>
+            </div>
+            <div style="text-align: center; background: white; padding: 15px; border-radius: 15px; border: 3px solid var(--secondary);">
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+                    <div style="font-size:36px; background:#f1f5f9; padding:5px; border-radius:8px;"><i class="fa-solid fa-car"></i></div>
+                    <div style="font-size:36px; background:#f1f5f9; padding:5px; border-radius:8px;"><i class="fa-solid fa-car"></i></div>
+                    <div style="font-size:36px; background:#f1f5f9; padding:5px; border-radius:8px;"><i class="fa-solid fa-car"></i></div>
+                    <div style="font-size:36px; background:#f1f5f9; padding:5px; border-radius:8px;"><i class="fa-solid fa-car"></i></div>
+                    <div style="font-size:36px; background:#f1f5f9; padding:5px; border-radius:8px;"><i class="fa-solid fa-car"></i></div>
+                    <div style="font-size:36px; background:#f1f5f9; padding:5px; border-radius:8px;"><i class="fa-solid fa-car"></i></div>
+                    <div style="font-size:36px; background:#f1f5f9; padding:5px; border-radius:8px;"><i class="fa-solid fa-car"></i></div>
+                    <div style="font-size:36px; background:#f1f5f9; padding:5px; border-radius:8px;"><i class="fa-solid fa-car"></i></div>
+                    <div style="font-size:36px; background:#f1f5f9; padding:5px; border-radius:8px;"><i class="fa-solid fa-car"></i></div>
+                    <div style="font-size:36px; background:#f1f5f9; padding:5px; border-radius:8px;"><i class="fa-solid fa-car"></i></div>
+                </div>
+                <p style="font-size: 14px; font-style: italic; margin-top: 10px; color:#64748b;">Ilustrasi Formasi 10 Baris Mobil Aktif</p>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 4 / 20</div><button class="btn-fun" onclick="nextSlide()">Buka Konsep <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-5">
+        <h2><i class="fa-solid fa-layer-group"></i> Konsep Dasar Perkalian</h2>
+        <div class="content-body grid-2">
+            <div>
+                <div class="box-highlight" style="background: #e8f8f5; border-left-color: var(--secondary); margin-bottom: 20px;">
+                    <p style="font-size: 24px; font-weight: bold; color: var(--secondary);">Perkalian adalah Penjumlahan Berulang!</p>
+                </div>
+                <p style="font-size: 20px;">Daripada menulis penjumlahan panjang angka yang sama berkali-kali, kita bisa meringkasnya agar hemat waktu.</p>
+                <div style="font-size: 28px; font-weight: bold; margin-top: 20px; text-align: center; background: white; padding: 15px; border-radius: 12px; border: 2px dashed var(--dark);">
+                    4 + 4 + 4 + 4 + 4 = 20 <br>
+                    <span style="color:var(--primary)">Ada 5 kali angka 4</span> <br>
+                    Ditulis: <span style="color:var(--success)">5 × 4 = 20</span>
+                </div>
+            </div>
+            <div style="background: white; border-radius: 20px; padding: 25px; border: 3px solid var(--purple); text-align: center;">
+                <h3 style="color:var(--purple); margin-bottom: 10px;">Aturan Wadah & Isi:</h3>
+                <p style="font-size: 22px; font-weight: bold; color: var(--orange);">A × B</p>
+                <p style="font-size: 18px; text-align: left; margin-top: 10px;">• <b>A</b> = Jumlah Kelompok / Wadah / Pengali<br>• <b>B</b> = Isi setiap wadah bilangan</p>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 5 / 20</div><button class="btn-fun" onclick="nextSlide()">Tantangan Cerita Satuan <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-6">
+        <h2><i class="fa-solid fa-star"></i> Tantangan 1: Soal Cerita Perkalian Satuan</h2>
+        <div class="content-body" style="flex-direction: column;">
+            <div class="quiz-container-card" id="s6-card">
+                <p id="s6-story" style="font-weight: bold; font-size: 20px; margin-bottom: 15px;"></p>
+                <input type="number" id="s6-input" class="main-input" placeholder="Hasil...">
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+                    <button class="btn-fun" onclick="checkSlide6Answer()">Cek Jawaban</button>
+                    <button class="btn-fun btn-purple" onclick="toggleS6Discussion()">Pembahasan <i class="fa-solid fa-eye"></i></button>
+                    <button class="btn-fun btn-secondary" onclick="generateSlide6Question()">Ganti Soal <i class="fa-solid fa-dice"></i></button>
+                </div>
+                <div id="s6-discussion" class="box-highlight" style="display:none; margin-top:15px; text-align:left; background:#f8fafc; font-size:16px;"></div>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 6 / 20</div><button class="btn-fun" onclick="nextSlide()">Perkalian Bersusun 1 <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-7">
+        <h2><i class="fa-solid fa-arrows-down-to-line"></i> Perkalian Bersusun: Puluhan × Satuan</h2>
+        <div class="content-body grid-2">
+            <div class="box-highlight" style="border-left-color: var(--primary);">
+                <h3>Langkah Trik Hitung:</h3>
+                <p style="font-size:18px; margin-top:10px;">Misal: 24 × 3<br>
+                1. Susun angka sejajar sesuai nilai tempat.<br>
+                2. Kalikan satuan belakang: 4 × 3 = 12 (Tulis 2 di bawah, simpan 1 di atas).<br>
+                3. Kalikan depan: 2 × 3 = 6. Tambahkan simpanan tadi: 6 + 1 = 7.<br>
+                4. Hasil akhir gabungan adalah 72.</p>
+            </div>
+            <div style="text-align: center; background: white; padding: 25px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                <h3 style="color:var(--purple); margin-bottom: 20px;">Yuk Berlatih Interaktif!</h3>
+                <a href="https://www.canva.com/design/DAHN05sgJ1Y/B5uGrni9Qy_epxAtA8YKew/edit?ui=eyJBIjp7fX0" target="_blank" class="btn-fun btn-orange"><i class="fa-solid fa-pen-nib"></i> Buka Latihan Canva</a>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 7 / 20</div><button class="btn-fun" onclick="nextSlide()">Perkalian Bersusun 2 <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-8">
+        <h2><i class="fa-solid fa-arrows-down-to-line"></i> Perkalian Bersusun: Puluhan × Puluhan</h2>
+        <div class="content-body grid-2">
+            <div class="box-highlight" style="border-left-color: var(--secondary);">
+                <h3>Langkah Trik Hitung Dua Baris:</h3>
+                <p style="font-size:17px; margin-top:10px;">Misal: 12 × 14<br>
+                1. Kalikan seluruh angka atas dengan satuan bawah (4) ➜ 12 × 4 = 48.<br>
+                2. Kalikan seluruh angka atas dengan puluhan bawah (1), tulis maju 1 langkah di bawahnya ➜ 12 × 1 = 12_.<br>
+                3. Jumlahkan kedua baris tersebut kebawah: 48 + 120 = 168.</p>
+            </div>
+            <div style="text-align: center; background: white; padding: 25px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                <h3 style="color:var(--purple); margin-bottom: 20px;">Asah Kemampuan Bersusun!</h3>
+                <a href="https://www.canva.com/design/DAHN05sgJ1Y/B5uGrni9Qy_epxAtA8YKew/edit?ui=eyJBIjp7fX0" target="_blank" class="btn-fun btn-orange"><i class="fa-solid fa-pen-nib"></i> Buka Latihan Canva</a>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 8 / 20</div><button class="btn-fun" onclick="nextSlide()">Evaluasi Bersusun <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-9">
+        <h2><i class="fa-solid fa-gamepad"></i> Tantangan 2: Operasi Hitung Perkalian Bersusun</h2>
+        <div class="content-body" style="flex-direction: column;">
+            <div class="quiz-container-card" id="s9-card" style="border-color: var(--orange); box-shadow: 0 8px 0 var(--orange);">
+                <p style="font-size: 20px; color:#64748b;">Hitunglah hasil dari perkalian berikut:</p>
+                <div id="s9-display-q" style="font-size: 42px; font-weight: bold; margin: 15px 0; color: var(--dark);"></div>
+                <input type="number" id="s9-input" class="main-input" placeholder="Hasil...">
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+                    <button class="btn-fun" onclick="checkSlide9Answer()">Periksa Jawaban</button>
+                    <button class="btn-fun btn-secondary" onclick="generateSlide9Question()">Ganti Soal <i class="fa-solid fa-dice"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 9 / 20</div><button class="btn-fun" onclick="nextSlide()">Tantangan Cerita Bersusun <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-10">
+        <h2><i class="fa-solid fa-star"></i> Tantangan 3: Soal Cerita Perkalian Bersusun</h2>
+        <div class="content-body" style="flex-direction: column;">
+            <div class="quiz-container-card" id="s10-card" style="border-color: var(--purple);">
+                <p id="s10-story" style="font-weight: bold; font-size: 19px; margin-bottom: 15px; line-height:1.4;"></p>
+                <input type="number" id="s10-input" class="main-input" placeholder="Hasil...">
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+                    <button class="btn-fun" onclick="checkSlide10Answer()">Cek Jawaban</button>
+                    <button class="btn-fun btn-secondary" onclick="generateSlide10Question()">Ganti Soal <i class="fa-solid fa-dice"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 10 / 20</div><button class="btn-fun" onclick="nextSlide()">Materi Pembagian <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-11">
+        <h2><i class="fa-solid fa-pie-chart"></i> Konsep Dasar Pembagian</h2>
+        <div class="content-body grid-2">
+            <div>
+                <div class="box-highlight" style="background: #fff5f5; border-left-color: var(--primary); margin-bottom: 20px;">
+                    <p style="font-size: 24px; font-weight: bold; color: var(--primary);">Pembagian adalah Pengurangan Berulang!</p>
+                </div>
+                <p style="font-size: 20px;">Membagi artinya mendistribusikan atau mengurangi jumlah benda secara merata sampai habis tanpa sisa (nilai menjadi 0).</p>
+                <div style="font-size: 28px; font-weight: bold; margin-top: 20px; text-align: center; background: white; padding: 15px; border-radius: 12px; border: 2px dashed var(--dark);">
+                    12 - 3 - 3 - 3 - 3 = 0 <br>
+                    <span style="color:var(--purple)">Ada 4 kali pengurangan angka 3</span> <br>
+                    Ditulis: <span style="color:var(--success)">12 ÷ 3 = 4</span>
+                </div>
+            </div>
+            <div style="text-align: center; background: white; padding: 15px; border-radius: 15px; border: 3px solid var(--secondary);">
+                <div style="display:flex; justify-content:center; gap:15px; font-size:45px; color:var(--orange);">
+                    <i class="fa-solid fa-apple-whole"></i><i class="fa-solid fa-apple-whole"></i><i class="fa-solid fa-apple-whole"></i>
+                </div>
+                <p style="font-size:16px; margin-top:10px; color:#64748b;">Membagi sekumpulan objek adil rata kepada setiap kelompok penerima.</p>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 11 / 20</div><button class="btn-fun" onclick="nextSlide()">Simulasi Bagi Donat <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-12">
+        <h2><i class="fa-solid fa-cookie"></i> Simulasi Interaktif Pembagian Berulang</h2>
+        <div class="content-body grid-2" style="align-items: flex-start;">
+            <div>
+                <p style="font-weight:bold; margin-bottom: 10px;">Misi: Bagikan 10 Donat di Piring Besar ke 5 Piring Kecil secara adil!</p>
+                <div class="plate-big">
+                    <span style="font-weight:bold; width:100%; text-align:center; color:#475569;" id="s12-count">Piring Besar (10 Donat)</span>
+                    <div id="s12-donut-pool" style="display:flex; gap:5px; flex-wrap:wrap; justify-content:center;"></div>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:15px;">
+                    <button class="btn-fun" onclick="distributeDonuts()">Tekan Untuk Bagikan! <i class="fa-solid fa-hand-holding-dollar"></i></button>
+                    <button class="btn-fun btn-secondary" onclick="resetDonuts()">Reset</button>
+                </div>
+            </div>
+            <div style="text-align: center;">
+                <p style="font-weight:bold;">Hasil Distribusi Piring Kecil:</p>
+                <div class="plate-small-box">
+                    <div class="plate-small" id="p1">P1</div><div class="plate-small" id="p2">P2</div>
+                    <div class="plate-small" id="p3">P3</div><div class="plate-small" id="p4">P4</div>
+                    <div class="plate-small" id="p5">P5</div>
+                </div>
+                <div style="margin-top:25px; background:white; padding:15px; border-radius:12px; border:2px dashed var(--purple);">
+                    <a href="https://www.canva.com/design/DAHN02zBl9A/GHtdg0vddnQL7OZTVzEN6A/edit?ui=eyJBIjp7fSwiRyI6eyJhIjp7IkEiOiJFQUd6VldBempSOCJ9fX0" target="_blank" class="btn-fun btn-orange"><i class="fa-solid fa-arrow-up-right-from-square"></i> Pendalaman Visual Canva</a>
+                </div>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 12 / 20</div><button class="btn-fun" onclick="nextSlide()">Pembagian Bersusun <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-13">
+        <h2><i class="fa-solid fa-folder-tree"></i> Pembagian Bersusun (Porogapit)</h2>
+        <div class="content-body grid-2">
+            <div class="box-highlight" style="border-left-color: var(--purple);">
+                <h3>Cara Hitung Mengalir Kebawah:</h3>
+                <p style="font-size:18px; margin-top:10px;">Misal: 75 ÷ 3<br>
+                1. Bagi angka depan dulu: 7 ÷ 3 = 2 sisa 1. Tulis 2 di atas.<br>
+                2. Kalikan balik ke bawah: 2 × 3 = 6. Kurangkan angka depan: 7 - 6 = 1.<br>
+                3. Turunkan angka belakang berikutnya (5) menjadi angka gabungan 15.<br>
+                4. Bagi lagi angka baru: 15 ÷ 3 = 5. Tulis 5 di atas berdampingan.<br>
+                5. Hasil bersih tanpa sisa adalah 25.</p>
+            </div>
+            <div style="text-align: center; background: white; padding: 25px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                <h3 style="color:var(--primary); margin-bottom: 20px;">Latihan Mandiri Modul Pembagian:</h3>
+                <a href="https://www.canva.com/design/DAHN05hluY0/kZQfoHjgpKGtexGhE6rLYA/edit?ui=eyJBIjp7fX0" target="_blank" class="btn-fun btn-orange"><i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Link Canva Porogapit</a>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 13 / 20</div><button class="btn-fun" onclick="nextSlide()">Tantangan Ratusan ÷ Satuan <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-14">
+        <h2><i class="fa-solid fa-gamepad"></i> Tantangan 4: Operasi Pembagian Ratusan ÷ Satuan</h2>
+        <div class="content-body" style="flex-direction: column;">
+            <div class="quiz-container-card" id="s14-card" style="border-color: var(--secondary); box-shadow: 0 8px 0 var(--secondary);">
+                <p style="font-size: 20px; color:#64748b;">Tentukan nilai pembagian yang tepat di bawah ini:</p>
+                <div id="s14-display-q" style="font-size: 42px; font-weight: bold; margin: 15px 0; color: var(--dark);"></div>
+                <input type="number" id="s14-input" class="main-input" placeholder="Hasil...">
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+                    <button class="btn-fun" onclick="checkSlide14Answer()">Cek Jawaban</button>
+                    <button class="btn-fun btn-secondary" onclick="generateSlide14Question()">Ganti Soal <i class="fa-solid fa-dice"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 14 / 20</div><button class="btn-fun" onclick="nextSlide()">Tantangan Cerita Ratusan <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-15">
+        <h2><i class="fa-solid fa-star"></i> Tantangan 5: Soal Cerita Pembagian Bersusun</h2>
+        <div class="content-body" style="flex-direction: column;">
+            <div class="quiz-container-card" id="s15-card" style="border-color: var(--primary);">
+                <p id="s15-story" style="font-weight: bold; font-size: 19px; margin-bottom: 15px; line-height:1.4;"></p>
+                <input type="number" id="s15-input" class="main-input" placeholder="Jawaban...">
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+                    <button class="btn-fun" onclick="checkSlide15Answer()">Cek Jawaban</button>
+                    <button class="btn-fun btn-secondary" onclick="generateSlide15Question()">Ganti Soal <i class="fa-solid fa-dice"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 15 / 20</div><button class="btn-fun" onclick="nextSlide()">Tabel Navigasi Perkalian <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-16">
+        <h2><i class="fa-solid fa-table"></i> Cara Membaca & Menggunakan Tabel Perkalian</h2>
+        <div class="content-body grid-2" style="align-items: flex-start;">
+            <div style="background:white; padding:15px; border-radius:12px; border:2px dashed var(--dark);">
+                <p style="font-size:16px; font-weight:bold; margin-bottom:8px;">Pencarian Dinamis:</p>
+                <div style="display:flex; gap:10px; align-items:center; margin-bottom:12px;">
+                    <input type="number" id="s16-factor1" style="width:50px; padding:5px; text-align:center;" min="1" max="10" value="3">
+                    <span>×</span>
+                    <input type="number" id="s16-factor2" style="width:50px; padding:5px; text-align:center;" min="1" max="10" value="4">
+                    <button class="btn-fun btn-secondary" style="padding:4px 10px; font-size:14px;" onclick="triggerTableHighlight('mult')">Cari Perkalian</button>
+                </div>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <input type="number" id="s16-div-total" style="width:50px; padding:5px; text-align:center;" value="12">
+                    <span>÷</span>
+                    <input type="number" id="s16-div-factor" style="width:50px; padding:5px; text-align:center;" min="1" max="10" value="3">
+                    <button class="btn-fun btn-purple" style="padding:4px 10px; font-size:14px;" onclick="triggerTableHighlight('div')">Cari Pembagian</button>
+                </div>
+                <p style="font-size:13px; margin-top:15px; color:#64748b;">• <b style="color:var(--secondary)">Hijau Baris/Kolom</b> = Angka Faktor Utama & Pembagi/Hasil.<br>• <b style="color:var(--primary)">Kuning</b> = Titik Temu Hasil Bilangan.</p>
+            </div>
+            <div id="s16-table-container"></div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 16 / 20</div><button class="btn-fun" onclick="nextSlide()">Tabel Rumpang <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-17">
+        <h2><i class="fa-solid fa-table-cells-large"></i> Tantangan 6: Lengkapi Tabel Rumpang</h2>
+        <div class="content-body grid-2" style="align-items: center; justify-content: space-between;">
+            <div id="s17-table-container" style="flex-grow: 1;"></div>
+            <div style="width: 250px; display: flex; flex-direction: column; justify-content: center; align-items: center; background: white; padding: 20px; border-radius: 15px; border: 3px dashed var(--purple); margin-left: 20px;">
+                <p style="font-weight:bold; margin-bottom:15px; font-size:15px; color:var(--purple); text-align: center;">Isilah kotak berwarna krem yang kosong dengan hasil perkalian baris dan kolom yang sesuai!</p>
+                <button class="btn-fun" onclick="checkSlide17Table()" style="width: 100%; justify-content: center; font-size: 16px;">Verifikasi Tabel</button>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 17 / 20</div><button class="btn-fun" onclick="nextSlide()">Petualangan Bikini Bottom <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-18">
+        <h2><i class="fa-solid fa-shrimp"></i> Misi Spesial: Krispy Krab Bikini Bottom</h2>
+        <div class="content-body" style="display: block;">
+            <div class="story-inline-box">
+                <p style="font-weight:bold; color:var(--orange); font-size: 18px;"><i class="fa-solid fa-store"></i> Kisah Logistik Restoran Tuan Krab</p>
+                
+                <p>Suatu pagi di Bikini Bottom, SpongeBob sangat bersemangat memasak Krabby Patty. Hari ini Tuan Krab mengadakan diskon besar sehingga pesanan datang bertubi-tubi. Patrick Star ikut datang membantu menghitung kotak stok bahan makanan di gudang rahasia mereka.</p>
+                
+                <p>SpongeBob membuat persiapan awal dengan menyusun 5 nampan saji besar, di mana setiap nampan berisi masing-masing 8 Krabby Patty siap hidang. Berapakah jumlah seluruh total burger yang dibuat oleh SpongeBob? 
+                <span class="inline-q-block" id="s18-b-0"><input type="number" id="s18-ans-0"><button onclick="validateSlide18Answer(0, 40)">Cek</button></span></p>
+
+                <p>Melihat pesanan keju melonjak, Tuan Krab membawa total 120 lembar keju lembaran segar dari lemari es utamanya, lalu meminta SpongeBob membaginya rata ke dalam 4 kotak pendingin kecil di dapur. Berapakah isi lembar keju pada setiap kotak kecil tersebut? 
+                <span class="inline-q-block" id="s18-b-1"><input type="number" id="s18-ans-1"><button onclick="validateSlide18Answer(1, 30)">Cek</button></span></p>
+                
+                <p>Di meja kasir, Squidward mencatat ada 45 pelanggan setia yang memesan paket burger double, di mana masing-masing orang memesan tambahan 2 buah minuman jus kelp hangat. Berapa total jus kelp yang harus dibuat Squidward? 
+                <span class="inline-q-block" id="s18-b-2"><input type="number" id="s18-ans-2"><button onclick="validateSlide18Answer(2, 90)">Cek</button></span></p>
+
+                <p>Sementara itu, Patrick bertugas membawa 50 kotak bahan makanan dari truk, namun di tengah jalan ia ceroboh dan menjatuhkan 15 kotak ke dalam lubang laut. Berapakah sisa kotak utuh yang berhasil sampai di gudang dapur? 
+                <span class="inline-q-block" id="s18-b-3"><input type="number" id="s18-ans-3"><button onclick="validateSlide18Answer(3, 35)">Cek</button></span></p>
+
+                <p>Untuk menyambut pelanggan, Squidward menata ruangan depan dengan membuat susunan formasi 8 baris kursi rapi, di mana tiap-tiap baris tersebut diisi tepat oleh 6 buah kursi kayu. Berapakah total kapasitas kursi di dalam restoran? 
+                <span class="inline-q-block" id="s18-b-4"><input type="number" id="s18-ans-4"><button onclick="validateSlide18Answer(4, 48)">Cek</button></span></p>
+
+                <p>Tuan Krab menetapkan harga promosi murah yaitu 1 porsi piring isi kentang goreng renyah seharga 5 dolar. Berapa total uang dolar yang harus dibayar jika seorang pembeli memborong sebanyak 12 porsi kentang? 
+                <span class="inline-q-block" id="s18-b-5"><input type="number" id="s18-ans-5"><button onclick="validateSlide18Answer(5, 60)">Cek</button></span></p>
+
+                <p>Tiba-tiba musuh menyerang! Plankton mencuri 100 resep rahasia Krabby Patty, beruntung Tuan Krab berhasil mengejar dan merebut kembali 80 resep di antaranya. Berapakah sisa lembar resep yang masih tercuri di tangan Plankton? 
+                <span class="inline-q-block" id="s18-b-6"><input type="number" id="s18-ans-6"><button onclick="validateSlide18Answer(6, 20)">Cek</button></span></p>
+
+                <p>Sandy mengirimi mereka hadiah berupa 3 kotak paket cemilan kacang gurun, di mana setiap kotak kemasan berisi 25 butir kacang gurih. Berapa total butir seluruh kacang gurun yang diterima oleh kru Krusty Krab? 
+                <span class="inline-q-block" id="s18-b-7"><input type="number" id="s18-ans-7"><button onclick="validateSlide18Answer(7, 75)">Cek</button></span></p>
+
+                <p>Gary si siput peliharaan ternyata menghabiskan total 32 kaleng makanan siput dalam waktu 4 minggu penuh secara konstan. Berapakah rata-rata kaleng makanan yang dilahap habis oleh Gary di setiap satu minggunya? 
+                <span class="inline-q-block" id="s18-b-8"><input type="number" id="s18-ans-8"><button onclick="validateSlide18Answer(8, 8)">Cek</button></span></p>
+
+                <p>Terakhir, Pearl putri Tuan Krab meminta dibelikan 2 pasang sepatu model baru. Jika harga satu pasang sepatunya adalah 45 dolar, berapakah jumlah uang kas yang harus dikeluarkan Tuan Krab dari laci mejanya? 
+                <span class="inline-q-block" id="s18-b-9"><input type="number" id="s18-ans-9"><button onclick="validateSlide18Answer(9, 90)">Cek</button></span></p>
+
+                <p style="font-weight: bold; color: var(--purple); text-align: center; margin-top: 20px;">Hore! Semua hitungan logistik Bikini Bottom telah teratasi dengan baik!</p>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 18 / 20</div><button class="btn-fun" onclick="nextSlide()">Refleksi Akhir <i class="fa-solid fa-chevron-right"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-19">
+        <h2><i class="fa-solid fa-graduation-cap"></i> Kesimpulan dan Refleksi Belajar</h2>
+        <div class="content-body" style="justify-content: center;">
+            <div style="width: 85%; display: flex; flex-direction: column; gap: 12px;">
+                <p style="font-size: 22px; text-align: center; font-weight: bold; color: var(--purple); margin-bottom: 5px;">Hore! Kita Telah Menguasai Banyak Hal Hari Ini:</p>
+                <div style="background: white; padding: 12px; border-radius: 8px; border-left: 5px solid var(--success); font-size: 18px;">
+                    <i class="fa-solid fa-check-double" style="color:var(--success)"></i> <b>Perkalian Cepat:</b> Penjumlahan berulang menggunakan susun pendek.
+                </div>
+                <div style="background: white; padding: 12px; border-radius: 8px; border-left: 5px solid var(--secondary); font-size: 18px;">
+                    <i class="fa-solid fa-check-double" style="color:var(--secondary)"></i> <b>Pembagian Adil:</b> Pengurangan terdistribusi sampai habis menggunakan Porogapit.
+                </div>
+                <div style="background: white; padding: 12px; border-radius: 8px; border-left: 5px solid var(--yellow); font-size: 18px;">
+                    <i class="fa-solid fa-check-double" style="color:#b58900"></i> <b>Logika Cerita:</b> Mengidentifikasi wadah dan isi dalam teks masalah dunia nyata.
+                </div>
+                <p style="font-size: 18px; text-align: center; margin-top: 10px; font-weight: bold;">Bagaimana perasaan kalian setelah memecahkan semua kode rahasia numerasi tadi?</p>
+            </div>
+        </div>
+        <div class="nav-footer"><button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button><div class="slide-indicator">Slide 19 / 20</div><button class="btn-fun" onclick="nextSlide()">Selesai Sesi <i class="fa-solid fa-circle-check"></i></button></div>
+    </div>
+
+    <div class="slide" id="slide-20" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white; text-align: center;">
+        <div class="content-body" style="flex-direction: column; justify-content: center;">
+            <i class="fa-solid fa-face-laugh-wink" style="font-size: 100px; color: var(--yellow); margin-bottom: 20px;"></i>
+            <h1 style="color: white; font-size: 60px; font-family: 'Fredoka', sans-serif;">Thank You For Today!</h1>
+            <p style="color: #94a3b8; font-size: 24px; margin-top: 10px;">Kalian Berdua Adalah Ilmuwan Matematika Kebanggaan!</p>
+            <div style="margin-top: 30px; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px; border: 1px dashed rgba(255,255,255,0.2);">
+                <p style="color: white; font-size: 18px;">Jangan lupa mengulang latihan perkalian di rumah ya. Sampai jumpa di keseruan petualangan berikutnya!</p>
+            </div>
+        </div>
+        <div class="nav-footer" style="border-color: rgba(255,255,255,0.1);">
+            <button class="btn-fun btn-secondary" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kembali</button>
+            <div class="slide-indicator" style="background: var(--primary); color: white;">SELESAI ★</div>
+            <div></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let currentSlide = 1;
+    const totalSlides = 20;
+
+    function showSlide(n) {
+        document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById(`slide-${n}`);
+        if(target) target.classList.add('active');
+    }
+
+    function nextSlide() {
+        if(currentSlide < totalSlides) {
+            currentSlide++;
+            showSlide(currentSlide);
+            initSlideData(currentSlide);
+        }
+    }
+
+    function prevSlide() {
+        if(currentSlide > 1) {
+            currentSlide--;
+            showSlide(currentSlide);
+            initSlideData(currentSlide);
+        }
+    }
+
+    // Audio Engine Synth
+    function playAudio(type) {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            
+            if (type === 'good') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2); // G5
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+                osc.start(); osc.stop(ctx.currentTime + 0.4);
+            } else {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(196.00, ctx.currentTime); // G3
+                osc.frequency.linearRampToValueAtTime(130.81, ctx.currentTime + 0.3); // C3
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+                osc.start(); osc.stop(ctx.currentTime + 0.35);
+            }
+        } catch(e) { console.log("Audio contexts blocked"); }
+    }
+
+    function getStudentNames() {
+        let s1 = document.getElementById('siswa1').value.trim();
+        let s2 = document.getElementById('siswa2').value.trim();
+        let gabung = [];
+        if(s1) gabung.push(s1);
+        if(s2) gabung.push(s2);
+        return gabung.length > 0 ? gabung.join(" & ") : "Anak Hebat";
+    }
+
+    function initSlideData(slideId) {
+        if(slideId === 6) generateSlide6Question();
+        if(slideId === 9) generateSlide9Question();
+        if(slideId === 10) generateSlide10Question();
+        if(slideId === 12) resetDonuts();
+        if(slideId === 14) generateSlide14Question();
+        if(slideId === 15) generateSlide15Question();
+        if(slideId === 16) { renderTable('s16-table-container', false); triggerTableHighlight('mult'); }
+        if(slideId === 17) renderTable('s17-table-container', true);
+        if(slideId === 18) resetSlide18Inputs();
+    }
+
+    // SLIDE 6
+    const s6Bank = [
+        {q: "Edo membeli 4 kantong kelereng. Setiap kantong berisi 5 kelereng. Berapa total kelereng Edo?", a: 20, p: "4 kantong × 5 kelereng = 5 + 5 + 5 + 5 = 20 kelereng."},
+        {q: "Lani mempunyai 3 kotak pensil warna. Setiap kotak berisi 8 pensil. Berapa total pensil warna Lani?", a: 24, p: "3 kotak × 8 pensil = 8 + 8 + 8 = 24 pensil."},
+        {q: "Ibu membeli 6 kotak kue donat manis. Jika setiap kotak berisi 6 donat, berapakah total donat milik ibu?", a: 36, p: "6 kotak × 6 isi = 6 + 6 + 6 + 6 + 6 + 6 = 36 donat."},
+        {q: "Di atas meja ada 5 piring buah jeruk buah. Setiap piring berisi 7 jeruk. Berapa seluruh buah jeruk tersebut?", a: 35, p: "5 piring × 7 buah = 7 + 7 + 7 + 7 + 7 = 35 jeruk."},
+        {q: "Udin memelihara 7 ekor ayam hias di kandang. Setiap ayam bertelur sebanyak 4 butir. Berapa jumlah telur ayam?", a: 28, p: "7 ekor × 4 butir = 4 + 4 + 4 + 4 + 4 + 4 + 4 = 28 butir."}
+    ];
+    let s6Active = null;
+    function generateSlide6Question() {
+        s6Active = s6Bank[Math.floor(Math.random() * s6Bank.length)];
+        document.getElementById('s6-story').innerText = s6Active.q;
+        document.getElementById('s6-input').value = '';
+        document.getElementById('s6-discussion').style.display = 'none';
+        document.getElementById('s6-card').style.background = 'white';
+    }
+    function checkSlide6Answer() {
+        let ans = parseInt(document.getElementById('s6-input').value);
+        let card = document.getElementById('s6-card');
+        if(ans === s6Active.a) { card.style.background = '#e8f8f5'; playAudio('good'); }
+        else { card.style.background = '#fdedec'; playAudio('wrong'); }
+    }
+    function toggleS6Discussion() {
+        let disc = document.getElementById('s6-discussion');
+        disc.innerHTML = `<b>Ilustrasi Hitung Perkalian:</b><br>${s6Active.p}`;
+        disc.style.display = disc.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // SLIDE 9
+    let s9Ans = 0;
+    function generateSlide9Question() {
+        let type = Math.random() > 0.5;
+        let f1 = Math.floor(Math.random() * 40) + 11;
+        let f2 = type ? Math.floor(Math.random() * 7) + 3 : Math.floor(Math.random() * 15) + 11;
+        s9Ans = f1 * f2;
+        document.getElementById('s9-display-q').innerText = `${f1} × ${f2}`;
+        document.getElementById('s9-input').value = '';
+        document.getElementById('s9-card').style.background = 'white';
+    }
+    function checkSlide9Answer() {
+        let v = parseInt(document.getElementById('s9-input').value);
+        let card = document.getElementById('s9-card');
+        if(v === s9Ans) { card.style.background = '#e8f8f5'; playAudio('good'); }
+        else { card.style.background = '#fdedec'; playAudio('wrong'); }
+    }
+
+    // SLIDE 10
+    const s10Bank = [
+        {q: "Sebuah toko kelontong menimbun 12 kardus mie instan. Setiap kardus berisi 40 bungkus mie. Berapa total mie instan yang ada di toko tersebut?", a: 480},
+        {q: "Pak Tani memanen buah semangka dari 25 pohon miliknya. Jika setiap pohon menghasilkan 12 buah semangka, berapa buah semangka yang dipanen?", a: 300},
+        {q: "Sebuah bus pariwisata memiliki kapasitas total 45 kursi penumpang. Jika ada 3 bus pariwisata yang berjalan beriringan penuh, berapa total penumpangnya?", a: 135},
+        {q: "Kakak membeli 15 pak buku tulis sekolah. Jika 1 pak berisi 12 buku tulis bermotif, berapakah jumlah buku yang kakak beli?", a: 180}
+    ];
+    let s10Active = null;
+    function generateSlide10Question() {
+        s10Active = s10Bank[Math.floor(Math.random() * s10Bank.length)];
+        document.getElementById('s10-story').innerText = s10Active.q;
+        document.getElementById('s10-input').value = '';
+        document.getElementById('s10-card').style.background = 'white';
+    }
+    function checkSlide10Answer() {
+        let v = parseInt(document.getElementById('s10-input').value);
+        let card = document.getElementById('s10-card');
+        if(v === s10Active.a) { card.style.background = '#e8f8f5'; playAudio('good'); }
+        else { card.style.background = '#fdedec'; playAudio('wrong'); }
+    }
+
+    // SLIDE 12
+    let currentDonuts = 10;
+    let clickCounter = 0;
+    function resetDonuts() {
+        currentDonuts = 10; clickCounter = 0;
+        document.getElementById('s12-count').innerText = `Piring Besar (10 Donat)`;
+        let pool = document.getElementById('s12-donut-pool'); pool.innerHTML = '';
+        for(let i=0; i<10; i++) { pool.innerHTML += `<i class="fa-solid fa-cookie donut-icon"></i>`; }
+        for(let j=1; j<=5; j++) { document.getElementById(`p${j}`).innerHTML = `P${j}`; }
+    }
+    function distributeDonuts() {
+        if(currentDonuts >= 5) {
+            currentDonuts -= 5; clickCounter++;
+            document.getElementById('s12-count').innerText = `Piring Besar (${currentDonuts} Donat)`;
+            let pool = document.getElementById('s12-donut-pool');
+            pool.innerHTML = '';
+            for(let i=0; i<currentDonuts; i++) { pool.innerHTML += `<i class="fa-solid fa-cookie donut-icon"></i>`; }
+            
+            for(let j=1; j<=5; j++) {
+                let plate = document.getElementById(`p${j}`);
+                plate.innerHTML += ` <i class="fa-solid fa-cookie donut-icon"></i>`;
+            }
+            if(currentDonuts === 0) {
+                document.getElementById('s12-count').innerText = `Habis Bersih! (0 Donat) - Tertekan ${clickCounter} Kali`;
+            }
+        }
+    }
+
+    // SLIDE 14
+    let s14Ans = 0;
+    function generateSlide14Question() {
+        let divi = Math.floor(Math.random() * 6) + 3;
+        s14Ans = Math.floor(Math.random() * 40) + 21;
+        let total = s14Ans * divi;
+        document.getElementById('s14-display-q').innerText = `${total} ÷ ${divi}`;
+        document.getElementById('s14-input').value = '';
+        document.getElementById('s14-card').style.background = 'white';
+    }
+    function checkSlide14Answer() {
+        let v = parseInt(document.getElementById('s14-input').value);
+        let card = document.getElementById('s14-card');
+        if(v === s14Ans) { card.style.background = '#e8f8f5'; playAudio('good'); }
+        else { card.style.background = '#fdedec'; playAudio('wrong'); }
+    }
+
+    // SLIDE 15
+    const s15Bank = [
+        {q: "Kakek memanen 120 buah mangga harum manis. Mangga tersebut dimasukkan sama banyak ke dalam 4 keranjang buah besar. Berapa isi mangga tiap keranjang?", a: 30},
+        {q: "Sebanyak 240 siswa sekolah dasar akan dibagi rata menaiki 6 buah armada bus pariwisata. Berapakah jumlah siswa penumpangnya di masing-masing bus?", a: 40},
+        {q: "Tuan Krab mengumpulkan 150 koin emas bajak laut, lalu ingin membagikannya kepada 3 orang pegawainya secara adil rata. Berapa koin yang diterima tiap pegawai?", a: 50}
+    ];
+    let s15Active = null;
+    function generateSlide15Question() {
+        s15Active = s15Bank[Math.floor(Math.random() * s15Bank.length)];
+        document.getElementById('s15-story').innerText = s15Active.q;
+        document.getElementById('s15-input').value = '';
+        document.getElementById('s15-card').style.background = 'white';
+    }
+    function checkSlide15Answer() {
+        let v = parseInt(document.getElementById('s15-input').value);
+        let card = document.getElementById('s15-card');
+        if(v === s15Active.a) { card.style.background = '#e8f8f5'; playAudio('good'); }
+        else { card.style.background = '#fdedec'; playAudio('wrong'); }
+    }
+
+    // SLIDE 16 & 17
+    function renderTable(containerId, isBlankGame) {
+        let container = document.getElementById(containerId);
+        container.innerHTML = '';
+        let table = document.createElement('table');
+        table.className = 'mult-table';
+        
+        let topRow = document.createElement('tr');
+        topRow.innerHTML = '<th>×</th>';
+        for(let c=1; c<=10; c++) { topRow.innerHTML += `<th>${c}</th>`; }
+        table.appendChild(topRow);
+
+        for(let r=1; r<=10; r++) {
+            let row = document.createElement('tr');
+            row.innerHTML = `<th>${r}</th>`;
+            for(let c=1; c<=10; c++) {
+                let cellId = `${containerId}-c-${r}-${c}`;
+                if(isBlankGame && (r+c) % 3 === 0) {
+                    row.innerHTML += `<td><input type="number" id="${cellId}" class="cell-blank" data-ans="${r*c}"></td>`;
+                } else {
+                    row.innerHTML += `<td id="${cellId}">${r*c}</td>`;
+                }
+            }
+            table.appendChild(row);
+        }
+        container.appendChild(table);
+    }
+
+    function triggerTableHighlight(mode) {
+        document.querySelectorAll('.mult-table td, .mult-table th').forEach(el => {
+            el.classList.remove('highlight-target', 'highlight-rowcol', 'highlight-factor');
+        });
+        
+        if(mode === 'mult') {
+            let f1 = parseInt(document.getElementById('s16-factor1').value);
+            let f2 = parseInt(document.getElementById('s16-factor2').value);
+            if(f1 >=1 && f1<=10 && f2>=1 && f2<=10) {
+                document.getElementById(`s16-table-container-c-${f1}-${f2}`).className = 'highlight-target';
+                for(let i=1; i<=10; i++) {
+                    if(i !== f2) document.getElementById(`s16-table-container-c-${f1}-${i}`).classList.add('highlight-rowcol');
+                    if(i !== f1) document.getElementById(`s16-table-container-c-${i}-${f2}`).classList.add('highlight-rowcol');
+                }
+            }
+        } else {
+            let tot = parseInt(document.getElementById('s16-div-total').value);
+            let fac = parseInt(document.getElementById('s16-div-factor').value);
+            if(fac >=1 && fac<=10) {
+                let resCol = tot / fac;
+                if(resCol >=1 && resCol <=10 && Number.isInteger(resCol)) {
+                    // Highlight titik hasil (kuning)
+                    document.getElementById(`s16-table-container-c-${fac}-${resCol}`).className = 'highlight-target';
+                    
+                    // PERBAIKAN: Highlight seluruh baris pembagi (fac) & kolom hasil (resCol)
+                    for(let i=1; i<=10; i++) {
+                        if(i !== resCol) document.getElementById(`s16-table-container-c-${fac}-${i}`).classList.add('highlight-rowcol');
+                        if(i !== fac) document.getElementById(`s16-table-container-c-${i}-${resCol}`).classList.add('highlight-rowcol');
+                    }
+                }
+            }
+        }
+    }
+
+    function checkSlide17Table() {
+        let inputs = document.querySelectorAll('#s17-table-container input');
+        let allCorrect = true;
+        inputs.forEach(input => {
+            let userAns = parseInt(input.value);
+            let correctAns = parseInt(input.getAttribute('data-ans'));
+            if(userAns === correctAns) { input.className = 'cell-blank correct'; }
+            else { input.className = 'cell-blank wrong'; allCorrect = false; }
+        });
+        if(allCorrect) playAudio('good'); else playAudio('wrong');
+    }
+
+    // SLIDE 18
+    function validateSlide18Answer(idx, correctVal) {
+        let val = parseInt(document.getElementById(`s18-ans-${idx}`).value);
+        let block = document.getElementById(`s18-b-${idx}`);
+        if(val === correctVal) { block.className = 'inline-q-block correct'; playAudio('good'); }
+        else { block.className = 'inline-q-block wrong'; playAudio('wrong'); }
+    }
+    function resetSlide18Inputs() {
+        for(let i=0; i<10; i++) {
+            let inp = document.getElementById(`s18-ans-${i}`);
+            if(inp) inp.value = '';
+            let block = document.getElementById(`s18-b-${i}`);
+            if(block) block.className = 'inline-q-block';
+        }
+    }
+</script>
+
+</body>
+</html>
